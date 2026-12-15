@@ -72,6 +72,7 @@ function getSessionUser(req) {
 // ── Auth middleware ────────────────────────────────────────────────────
 function authMiddleware(req, res, next) {
   if (req.path === '/api/login' || req.path === '/api/logout') return next();
+  if (req.path === '/api/dashboard/stats') return next(); // protetta dal JWT della Dashboard Hub, vedi sotto
   if (req.path.startsWith('/auth/')) return next();
   if (req.path.startsWith('/api/')) {
     const u = getSessionUser(req);
@@ -199,6 +200,34 @@ app.get('/api/me', (req, res) => {
   const u = getSessionUser(req);
   if (u) return res.json({ ok: true, user: u.nome || u.email, ruolo: u.ruolo });
   res.status(401).json({ error: 'Non autenticato' });
+});
+
+// ── Statistiche per la Dashboard Hub ───────────────────────────────────
+// Chiamata server-to-server dalla dashboard, con un JWT firmato con lo stesso JWT_SECRET
+// (come /auth/sso). Restituisce solo conteggi, nessun dato personale.
+app.get('/api/dashboard/stats', async (req, res) => {
+  const token = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+  try { jwt.verify(token, JWT_SECRET); }
+  catch { return res.status(401).json({ error: 'Token non valido' }); }
+  try {
+    const a = one(await q(`SELECT
+        SUM(CASE WHEN stato <> 'Cessato' OR stato IS NULL THEN 1 ELSE 0 END) AS monitorati,
+        COUNT(*) AS totale
+      FROM assets`));
+    const h = one(await q(`SELECT
+        COUNT(*) AS totale,
+        SUM(CASE WHEN stato = 'In manutenzione' THEN 1 ELSE 0 END) AS manutenzione
+      FROM hardware`));
+    res.json({
+      total:       a?.monitorati || 0,   // asset non cessati
+      totalAll:    a?.totale || 0,
+      hardware:    h?.totale || 0,
+      maintenance: h?.manutenzione || 0, // hardware "In manutenzione"
+    });
+  } catch (e) {
+    console.error('[dashboard/stats] errore:', e.message);
+    res.status(500).json({ error: 'Errore lettura statistiche' });
+  }
 });
 
 // ── Google OAuth ───────────────────────────────────────────────────────
