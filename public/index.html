@@ -119,6 +119,9 @@ td{padding:7px 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;ma
 #header .btn{font-family:'Space Grotesk',sans-serif;border-radius:4px}
 #header .btn-primary{background:#fff;color:#5c2148;font-weight:700}#header .btn-primary:hover{background:#f1eef3}
 #header .btn-ghost{color:#fff;border:1px solid #a4bac2;background:transparent}#header .btn-ghost:hover{background:#4a1b3a;color:#fff}
+#header .user-pill{display:flex;align-items:center;gap:10px;background:#4a1b3a;border-radius:24px;padding:4px 14px 4px 4px}
+#header .user-avatar{width:30px;height:30px;border-radius:50%;background:#a4bac2;color:#261936;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px}
+#header .user-name{font-size:13px;color:#fff;font-weight:500;white-space:nowrap}
 /* ── drop zone ── */
 .dz{border:2px dashed var(--border2);border-radius:10px;padding:40px;text-align:center;cursor:pointer;transition:all .2s}
 .dz:hover{border-color:#1f6feb;background:#1f6feb0a}
@@ -273,6 +276,10 @@ td{padding:7px 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;ma
     </div>
     <div style="flex:1"></div>
     <div style="display:flex;gap:14px;font-size:12px;color:var(--text-sub)" id="header-stats"></div>
+    <div class="user-pill" id="user-pill" style="display:none" title="">
+      <div class="user-avatar" id="user-initials">?</div>
+      <span class="user-name" id="user-name-hdr"></span>
+    </div>
     <button class="btn btn-primary" onclick="openNewAsset()">+ Nuovo Asset</button>
     <button class="btn btn-ghost" style="padding:7px 16px;font-size:13px" onclick="doLogout()" title="Esci">Esci</button>
   </div>
@@ -430,6 +437,18 @@ async function doLogin() {
     err.style.display = 'block';
   }
 }
+// Nome dell'utente collegato nell'header
+function mostraUtente(me) {
+  const pill = document.getElementById('user-pill');
+  const nome = (me && me.user) ? String(me.user) : '';
+  if (!pill || !nome) return;
+  const parti = nome.includes('@') ? [nome] : nome.trim().split(/\s+/);
+  const iniziali = parti.length > 1 ? (parti[0][0] + parti[parti.length-1][0]) : parti[0].slice(0,2);
+  document.getElementById('user-initials').textContent = iniziali.toUpperCase();
+  document.getElementById('user-name-hdr').textContent = nome;
+  pill.title = me.ruolo ? 'Ruolo: ' + me.ruolo : '';
+  pill.style.display = 'flex';
+}
 async function doLogout() {
   await POST('/api/logout');
   showLogin();
@@ -461,6 +480,7 @@ async function loadAll() {
     const lbs = (l||[]).sort((a,b)=>a.idx-b.idx);
     if (lbs.length===4) STATE.checkLabels = lbs.map(x=>x.label);
     STATE.currentUser = me || {};
+    mostraUtente(STATE.currentUser);
     const usersTab = document.getElementById('tab-users');
     if (usersTab) usersTab.style.display = STATE.currentUser?.ruolo==='admin' ? '' : 'none';
     if (STATE.currentUser?.ruolo==='admin') {
