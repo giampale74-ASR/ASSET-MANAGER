@@ -170,6 +170,8 @@ async function initDB() {
 
 // ── Auth API ───────────────────────────────────────────────────────────
 app.post('/api/login', async (req, res) => {
+  // Online l'accesso è solo con Google (o dalla Dashboard Hub): username e password valgono solo in locale
+  if (isProd) return res.status(403).json({ error: 'Accesso con password disattivato: usa Accedi con Google' });
   const { username, password } = req.body;
 
   if (username === ADMIN_USER && password === ADMIN_PASS) {

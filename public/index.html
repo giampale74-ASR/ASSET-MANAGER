@@ -182,7 +182,7 @@ td{padding:7px 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;ma
   <div class="hl-box">
     <div class="hl-logo-wrap"><svg class="hl-logo" viewBox="0 0 420 277.63" role="img" aria-label="HILI Asset Manager"><g fill="#5b2248"><polygon points="159.31 0 159.31 236.5 86.9 236.5 86.9 153.03 72.41 153.03 72.41 236.5 0 236.5 0 0 72.41 0 72.41 83.47 86.9 83.47 86.9 0 159.31 0"/> <polygon points="420 166.94 420 236.5 260.69 236.5 260.69 0 333.1 0 333.1 166.94 420 166.94"/> <rect x="173.79" y="55.65" width="72.41" height="180.86"/> <rect x="347.59" y="55.65" width="72.41" height="97.38"/> <path d="M420,0c0,4.93-.99,9.63-2.77,13.91-2.26,5.43-5.81,10.2-10.27,13.91q-.71.59-1.44,1.15c-4.22,3.16-9.14,5.43-14.49,6.51-2.34.48-4.76.73-7.24.73s-4.9-.25-7.24-.73c-5.35-1.08-10.27-3.35-14.48-6.51q-.74-.56-1.45-1.15c-4.45-3.71-8-8.48-10.26-13.91-1.79-4.28-2.77-8.98-2.77-13.91H420Z"/> <path d="M246.21,0c0,4.93-.99,9.63-2.77,13.91-2.27,5.43-5.82,10.2-10.27,13.91q-.71.59-1.45,1.15c-4.21,3.16-9.13,5.43-14.48,6.51-2.34.48-4.76.73-7.24.73s-4.9-.25-7.24-.73c-5.35-1.08-10.27-3.35-14.48-6.51q-.74-.56-1.45-1.15c-4.46-3.71-8-8.48-10.27-13.91-1.78-4.28-2.77-8.98-2.77-13.91H246.21Z"/></g><text x="0" y="276.8" textLength="420" lengthAdjust="spacingAndGlyphs" fill="#5b2248" style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:42px">ASSET MANAGER</text></svg></div>
       <div id="login-err" class="hl-error" style="display:none"></div>
-      <div class="hl-form">
+      <div id="login-credentials-form" class="hl-form">
         <label for="lu">Username</label>
         <input id="lu" type="text" placeholder="Username" autocomplete="username"/>
         <label for="lp">Password</label>
@@ -190,6 +190,12 @@ td{padding:7px 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;ma
         <button class="hl-btn hl-btn-hili" onclick="doLogin()">Accedi</button>
         <div class="hl-or">oppure</div>
       </div>
+      <script>
+        // Online si entra solo con Google: username e password restano solo per le prove in locale
+        if (window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+          document.getElementById('login-credentials-form').style.display = 'none';
+        }
+      </script>
       <a href="/auth/google" class="hl-btn google-btn">
         <svg class="google-icon" viewBox="0 0 24 24">
           <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
